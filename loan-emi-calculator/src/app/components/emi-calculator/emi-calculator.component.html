@@ -1,0 +1,448 @@
+<!-- Navigation Bar -->
+
+<nav class="navbar">
+
+  <div class="brand">
+
+    <div class="brand-icon">₹</div>
+
+    <div>
+      <span class="brand-name">EMI Calculator</span>
+      <small>Financial Planning Tool</small>
+    </div>
+
+  </div>
+
+  <span class="nav-badge">Free Calculator</span>
+
+</nav>
+
+
+<!-- Main Container -->
+
+<main class="container">
+
+  <!-- Page Heading -->
+
+  <header class="heading">
+
+    <span class="tag">SMART FINANCIAL PLANNING</span>
+
+    <h1>Loan EMI Calculator</h1>
+
+    <p>
+      Calculate your monthly loan repayments and
+      plan your finances with confidence.
+    </p>
+
+  </header>
+
+
+  <div class="calculator">
+
+    <!-- Loan Details Card -->
+
+    <section class="input-card">
+
+      <div class="card-heading">
+
+        <h2>Loan Details</h2>
+
+        <p>Enter your loan requirements below.</p>
+
+      </div>
+
+      <form [formGroup]="emiForm"
+            (ngSubmit)="onSubmit()"
+            novalidate>
+
+
+        <!-- Loan Amount -->
+
+        <div class="form-group">
+
+          <label for="amount">Loan Amount</label>
+
+          <div class="input-wrapper">
+
+            <span class="input-prefix">₹</span>
+
+            <input id="amount"
+                   type="number"
+                   min="1000"
+                   max="100000000"
+                   formControlName="amount"
+                   placeholder="Enter loan amount">
+
+          </div>
+
+          <input type="range"
+                 min="1000"
+                 max="100000000"
+                 step="1000"
+                 aria-label="Loan amount slider"
+                 [value]="emiForm.get('amount')?.value"
+                 (input)="updateSlider('amount', $event)">
+
+          <div class="range-labels">
+
+            <span>₹1,000</span>
+            <span>₹10 Cr</span>
+
+          </div>
+
+          <small class="error"
+                 *ngIf="emiForm.get('amount')?.invalid &&
+                 (emiForm.get('amount')?.touched ||
+                  emiForm.get('amount')?.dirty)">
+
+            Enter a loan amount between ₹1,000 and ₹10 crore.
+
+          </small>
+
+        </div>
+
+
+        <!-- Interest Rate -->
+
+        <div class="form-group">
+
+          <label for="rate">Annual Interest Rate</label>
+
+          <div class="input-wrapper">
+
+            <input id="rate"
+                   type="number"
+                   min="0"
+                   max="100"
+                   step="0.1"
+                   formControlName="interestRate"
+                   placeholder="Enter interest rate">
+
+            <span class="input-suffix">%</span>
+
+          </div>
+
+          <input type="range"
+                 min="0"
+                 max="100"
+                 step="0.1"
+                 aria-label="Interest rate slider"
+                 [value]="emiForm.get('interestRate')?.value"
+                 (input)="updateSlider('interestRate', $event)">
+
+          <div class="range-labels">
+
+            <span>0%</span>
+            <span>100%</span>
+
+          </div>
+
+          <small class="error"
+                 *ngIf="emiForm.get('interestRate')?.invalid &&
+                 (emiForm.get('interestRate')?.touched ||
+                  emiForm.get('interestRate')?.dirty)">
+
+            Enter an interest rate between 0 and 100%.
+
+          </small>
+
+        </div>
+
+
+        <!-- Loan Tenure -->
+
+        <div class="form-group">
+
+          <label for="tenure">Loan Tenure</label>
+
+          <div class="input-wrapper">
+
+            <input id="tenure"
+                   type="number"
+                   min="1"
+                   max="40"
+                   step="1"
+                   formControlName="tenure"
+                   placeholder="Enter loan tenure">
+
+            <span class="input-suffix">Years</span>
+
+          </div>
+
+          <input type="range"
+                 min="1"
+                 max="40"
+                 step="1"
+                 aria-label="Loan tenure slider"
+                 [value]="emiForm.get('tenure')?.value"
+                 (input)="updateSlider('tenure', $event)">
+
+          <div class="range-labels">
+
+            <span>1 Year</span>
+            <span>40 Years</span>
+
+          </div>
+
+          <small class="error"
+                 *ngIf="emiForm.get('tenure')?.invalid &&
+                 (emiForm.get('tenure')?.touched ||
+                  emiForm.get('tenure')?.dirty)">
+
+            Enter a whole number between 1 and 40 years.
+
+          </small>
+
+        </div>
+
+
+        <!-- Buttons -->
+
+        <div class="buttons">
+
+          <button type="submit" class="calculate-btn">
+
+            Calculate EMI
+
+          </button>
+
+          <button type="button"
+                  class="reset-btn"
+                  (click)="resetForm()">
+
+            Reset
+
+          </button>
+
+        </div>
+
+      </form>
+
+      <div class="info-box">
+
+        <span class="info-icon">i</span>
+
+        <p>
+          Your EMI is calculated using the reducing
+          balance method with a fixed annual interest rate.
+        </p>
+
+      </div>
+
+    </section>
+
+
+    <!-- Result Card -->
+
+    <section class="result-card" aria-live="polite">
+
+      <div class="card-heading">
+
+        <h2>Repayment Summary</h2>
+
+        <p>Understand your loan repayment breakdown.</p>
+
+      </div>
+
+      <div *ngIf="isCalculated; else emptyResult">
+
+
+        <!-- Monthly EMI -->
+
+        <div class="emi-box">
+
+          <p>Estimated Monthly EMI</p>
+
+          <h2>{{ formatCurrency(monthlyEmi) }}</h2>
+
+          <span>Per month</span>
+
+        </div>
+
+
+        <!-- Doughnut Chart -->
+
+        <div class="chart-container">
+
+          <div class="doughnut-chart"
+               [style.background]="chartBackground"
+               aria-hidden="true">
+
+            <div class="chart-center">
+
+              <span>Total Repayment</span>
+
+              <strong>
+                {{ formatCurrency(totalPayment) }}
+              </strong>
+
+            </div>
+
+          </div>
+
+        </div>
+
+
+        <!-- Chart Legend -->
+
+        <div class="chart-legend">
+
+          <div class="legend-item">
+
+            <span class="legend-color principal-color"></span>
+
+            Principal
+            ({{ principalPercentage | number:'1.0-1' }}%)
+
+          </div>
+
+          <div class="legend-item">
+
+            <span class="legend-color interest-color"></span>
+
+            Interest
+            ({{ interestPercentage | number:'1.0-1' }}%)
+
+          </div>
+
+        </div>
+
+
+        <!-- Principal Amount -->
+
+        <div class="result-row">
+
+          <span>Principal Amount</span>
+
+          <strong>
+            {{ formatCurrency(emiForm.value.amount) }}
+          </strong>
+
+        </div>
+
+
+        <!-- Total Interest -->
+
+        <div class="result-row">
+
+          <span>Total Interest</span>
+
+          <strong>
+            {{ formatCurrency(totalInterest) }}
+          </strong>
+
+        </div>
+
+
+        <!-- Total Payment -->
+
+        <div class="result-row total">
+
+          <span>Total Payable Amount</span>
+
+          <strong>
+            {{ formatCurrency(totalPayment) }}
+          </strong>
+
+        </div>
+
+      </div>
+
+
+      <!-- Invalid Input State -->
+
+      <ng-template #emptyResult>
+
+        <div class="empty-result">
+
+          <div class="empty-icon">₹</div>
+
+          <h3>Your EMI appears here</h3>
+
+          <p>
+            Please enter valid loan details
+            to view your repayment summary.
+          </p>
+
+        </div>
+
+      </ng-template>
+
+    </section>
+
+  </div>
+
+
+  <!-- Additional Information -->
+
+  <section class="information-section">
+
+    <h2>How does the EMI Calculator work?</h2>
+
+    <p>
+      An Equated Monthly Instalment (EMI) is a fixed
+      monthly payment made towards repaying a loan.
+      It includes both the principal amount and interest.
+    </p>
+
+    <div class="feature-grid">
+
+      <div class="feature">
+
+        <span class="feature-icon">01</span>
+
+        <h3>Enter Loan Details</h3>
+
+        <p>
+          Provide the loan amount, annual interest
+          rate and repayment tenure.
+        </p>
+
+      </div>
+
+      <div class="feature">
+
+        <span class="feature-icon">02</span>
+
+        <h3>Calculate Instantly</h3>
+
+        <p>
+          Get your estimated monthly EMI with
+          real-time calculations.
+        </p>
+
+      </div>
+
+      <div class="feature">
+
+        <span class="feature-icon">03</span>
+
+        <h3>Plan Your Finances</h3>
+
+        <p>
+          Understand your total interest and
+          repayment amount before borrowing.
+        </p>
+
+      </div>
+
+    </div>
+
+  </section>
+
+</main>
+
+
+<!-- Footer -->
+
+<footer class="footer">
+
+  <p>
+    Calculations are indicative and may differ from
+    actual lender terms, fees and charges.
+  </p>
+
+  <span>Loan EMI Calculator | Built with Angular</span>
+
+</footer>
